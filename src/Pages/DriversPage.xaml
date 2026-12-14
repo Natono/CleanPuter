@@ -1,0 +1,37 @@
+<l:PageBase x:Class="CleanPuter.Pages.DriversPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Pilotes" Subtitle="Les mises à jour viennent de Windows Update : elles sont signées et choisies pour ton matériel.">
+    <l:PageBase.Actions>
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Sauvegarder…" Margin="0,0,8,0" Click="Backup_Click" ToolTip="Copie tous les pilotes installés dans un dossier" />
+            <Button Content="Rechercher" Margin="0,0,8,0" Click="Search_Click" />
+            <Button Content="Installer la sélection" Style="{DynamicResource AccentButtonStyle}" Click="Install_Click" />
+        </StackPanel>
+    </l:PageBase.Actions>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="1.5*" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="Mises à jour disponibles" Style="{StaticResource H2}" Margin="0,0,0,8" />
+        <DataGrid x:Name="Updates" Grid.Row="1" Style="{StaticResource Table}" AutomationProperties.Name="Pilotes à mettre à jour">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="48" CellTemplate="{StaticResource CheckCell}" />
+                <DataGridTextColumn Header="Pilote" Width="1.6*" Binding="{Binding Title}" ElementStyle="{StaticResource Cell}" />
+                <DataGridTextColumn Header="Détail" Width="*" Binding="{Binding Detail}" ElementStyle="{StaticResource CellMuted}" />
+                <DataGridTextColumn Header="Taille" Width="90" Binding="{Binding Size, Converter={x:Static l:Conv.Size}}" SortMemberPath="Size" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Grid.Row="2" Text="Pilotes installés, du plus ancien au plus récent" Style="{StaticResource H2}" Margin="0,16,0,8" />
+        <DataGrid x:Name="Installed" Grid.Row="3" Style="{StaticResource Table}" AutomationProperties.Name="Pilotes installés">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Matériel" Width="1.6*" Binding="{Binding Device}" ElementStyle="{StaticResource Cell}" />
+                <DataGridTextColumn Header="Type" Width="140" Binding="{Binding Category}" ElementStyle="{StaticResource CellMuted}" />
+                <DataGridTextColumn Header="Fournisseur" Width="*" Binding="{Binding Provider}" ElementStyle="{StaticResource CellMuted}" />
+                <DataGridTextColumn Header="Version" Width="150" Binding="{Binding Version}" ElementStyle="{StaticResource CellMuted}" />
+                <DataGridTextColumn Header="Date" Width="100" Binding="{Binding Date, Converter={x:Static l:Conv.Date}}" SortMemberPath="Date" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</l:PageBase>

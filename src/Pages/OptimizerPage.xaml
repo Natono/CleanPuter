@@ -1,0 +1,19 @@
+<l:PageBase x:Class="CleanPuter.Pages.OptimizerPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Mise en sommeil" Subtitle="Empêche une application de tourner en arrière-plan sans la désinstaller. Elle s'ouvre toujours normalement.">
+    <l:PageBase.Actions>
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Réveiller" Margin="0,0,8,0" Click="Wake_Click" />
+            <Button Content="Mettre en sommeil" Style="{DynamicResource AccentButtonStyle}" Click="Sleep_Click" />
+        </StackPanel>
+    </l:PageBase.Actions>
+    <DataGrid x:Name="Grid" Style="{StaticResource Table}" AutomationProperties.Name="Applications en arrière-plan">
+        <DataGrid.Columns>
+            <DataGridTextColumn Header="État" Width="110" Binding="{Binding State, Mode=OneWay}" ElementStyle="{StaticResource Cell}" />
+            <DataGridTemplateColumn Header="Application" Width="*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}" CellTemplate="{StaticResource AppCell}" />
+            <DataGridTextColumn Header="Éditeur" Width="*" Binding="{Binding Publisher}" ElementStyle="{StaticResource CellMuted}" />
+            <DataGridTextColumn Header="Ce qui tourne tout seul" Width="1.6*" Binding="{Binding Summary, Mode=OneWay}" ElementStyle="{StaticResource CellMuted}" />
+            <DataGridTextColumn Header="Processus" Width="100" Binding="{Binding Processes}" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+            <DataGridTextColumn Header="Mémoire" Width="100" Binding="{Binding Memory, Converter={x:Static l:Conv.Size}}" SortMemberPath="Memory" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+        </DataGrid.Columns>
+    </DataGrid>
+</l:PageBase>

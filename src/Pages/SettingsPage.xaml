@@ -1,0 +1,94 @@
+<l:PageBase x:Class="CleanPuter.Pages.SettingsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Réglages" Subtitle="Enregistrés automatiquement.">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Nettoyage programmé" Style="{StaticResource H2}" />
+                    <TextBlock Text="Nettoie la sélection de la page Nettoyage, même si CleanPuter est fermé." Style="{StaticResource Muted}" Margin="0,2,0,12" />
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox x:Name="Frequency" MinWidth="180" SelectedIndex="0" SelectionChanged="Frequency_Changed" AutomationProperties.Name="Fréquence">
+                            <ComboBoxItem Content="Jamais" />
+                            <ComboBoxItem Content="Tous les jours" Tag="DAILY" />
+                            <ComboBoxItem Content="Toutes les semaines" Tag="WEEKLY" />
+                            <ComboBoxItem Content="Le 1er du mois" Tag="MONTHLY" />
+                        </ComboBox>
+                        <ComboBox x:Name="Day" MinWidth="120" Margin="8,0,0,0" SelectedIndex="0" Visibility="Collapsed" AutomationProperties.Name="Jour" />
+                        <TextBox x:Name="Time" Text="12:30" Width="80" Margin="8,0,0,0" ToolTip="Heure, par exemple 12:30" AutomationProperties.Name="Heure" />
+                        <Button Content="Appliquer" Margin="8,0,0,0" Click="Schedule_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Surveillance en temps réel" Style="{StaticResource H2}" />
+                    <CheckBox x:Name="Monitor" Content="Rester actif près de l'horloge et se lancer avec Windows" Margin="0,8,0,0" Click="Save_Click" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Quand il y a plus de" VerticalAlignment="Center" />
+                        <TextBox x:Name="MonitorMb" Width="80" Margin="8,0" LostFocus="Save_Click" AutomationProperties.Name="Seuil en mégaoctets" />
+                        <TextBlock Text="Mo à nettoyer :" VerticalAlignment="Center" />
+                        <ComboBox x:Name="MonitorAction" Margin="8,0,0,0" MinWidth="200" SelectionChanged="Save_Click" AutomationProperties.Name="Action au-delà du seuil">
+                            <ComboBoxItem Content="me prévenir" />
+                            <ComboBoxItem Content="nettoyer tout seul" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Quand je ferme un navigateur :" VerticalAlignment="Center" />
+                        <ComboBox x:Name="BrowserClosed" Margin="8,0,0,0" MinWidth="240" SelectionChanged="Save_Click" AutomationProperties.Name="Action à la fermeture d'un navigateur">
+                            <ComboBoxItem Content="ne rien faire" />
+                            <ComboBoxItem Content="me proposer de le nettoyer" />
+                            <ComboBoxItem Content="le nettoyer tout seul" />
+                        </ComboBox>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Suppression" Style="{StaticResource H2}" />
+                    <CheckBox x:Name="KeepRecent" Content="Garder les fichiers temporaires de moins de 24 heures" Margin="0,8,0,0" Click="Save_Click" />
+                    <CheckBox x:Name="AllUsers" Content="Nettoyer aussi les autres comptes de ce PC (mode administrateur)" Click="Save_Click" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Suppression définitive :" VerticalAlignment="Center" />
+                        <ComboBox x:Name="Passes" Margin="8,0,0,0" MinWidth="290" SelectionChanged="Save_Click" AutomationProperties.Name="Suppression sécurisée">
+                            <ComboBoxItem Content="normale (rapide, conseillée sur SSD)" Tag="0" />
+                            <ComboBoxItem Content="sécurisée, 1 passage" Tag="1" />
+                            <ComboBoxItem Content="sécurisée, 3 passages" Tag="3" />
+                            <ComboBoxItem Content="sécurisée, 7 passages" Tag="7" />
+                            <ComboBoxItem Content="sécurisée, 35 passages" Tag="35" />
+                        </ComboBox>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Toujours nettoyer" Style="{StaticResource H2}" />
+                        <TextBlock Text="Leur contenu part si « Mes fichiers et dossiers » est coché." Style="{StaticResource Muted}" />
+                        <ListBox x:Name="Include" Height="110" Margin="0,8" AutomationProperties.Name="Dossiers à nettoyer" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Ajouter…" Click="AddInclude_Click" Margin="0,0,8,0" />
+                            <Button Content="Retirer" Click="RemoveInclude_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Ne jamais toucher" Style="{StaticResource H2}" />
+                        <TextBlock Text="Exclus du nettoyage et des suggestions." Style="{StaticResource Muted}" />
+                        <ListBox x:Name="Exclude" Height="110" Margin="0,8" AutomationProperties.Name="Dossiers exclus" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Ajouter…" Click="AddExclude_Click" Margin="0,0,8,0" />
+                            <Button Content="Retirer" Click="RemoveExclude_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <Button Content="Réafficher les suggestions masquées" Click="Unignore_Click" Margin="0,12,0,0" />
+        </StackPanel>
+    </ScrollViewer>
+</l:PageBase>

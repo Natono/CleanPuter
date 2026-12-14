@@ -1,0 +1,19 @@
+<l:PageBase x:Class="CleanPuter.Pages.UpdatesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Mises à jour" Subtitle="Met à jour tes applications d'un coup, grâce à winget, l'outil de Microsoft.">
+    <l:PageBase.Actions>
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Tout cocher" Margin="0,0,8,0" Click="All_Click" />
+            <Button Content="Mettre à jour la sélection" Style="{DynamicResource AccentButtonStyle}" Click="Update_Click" />
+        </StackPanel>
+    </l:PageBase.Actions>
+    <DataGrid x:Name="Grid" Style="{StaticResource Table}" AutomationProperties.Name="Mises à jour disponibles">
+        <DataGrid.Columns>
+            <DataGridTemplateColumn Width="48" CellTemplate="{StaticResource CheckCell}" />
+            <DataGridTemplateColumn Header="Application" Width="1.4*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}" CellTemplate="{StaticResource AppCell}" />
+            <DataGridTextColumn Header="Identifiant" Width="*" Binding="{Binding Id}" ElementStyle="{StaticResource CellMuted}" />
+            <DataGridTextColumn Header="Installée" Width="130" Binding="{Binding Current}" ElementStyle="{StaticResource CellMuted}" />
+            <DataGridTextColumn Header="Disponible" Width="130" Binding="{Binding Available}" ElementStyle="{StaticResource Cell}" />
+            <DataGridTextColumn Header="État" Width="110" Binding="{Binding State}" ElementStyle="{StaticResource CellMuted}" />
+        </DataGrid.Columns>
+    </DataGrid>
+</l:PageBase>

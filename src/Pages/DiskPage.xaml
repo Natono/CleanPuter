@@ -1,0 +1,134 @@
+<l:PageBase x:Class="CleanPuter.Pages.DiskPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Carte du disque" Subtitle="Ce qui occupe ton disque, dossier par dossier.">
+    <l:PageBase.Actions>
+        <StackPanel Orientation="Horizontal">
+            <ComboBox x:Name="Drives" MinWidth="210" Margin="0,0,8,0" AutomationProperties.Name="Disque à analyser" />
+            <Button Content="Choisir un dossier…" Margin="0,0,8,0" Click="Folder_Click" />
+            <Button Content="Exporter" Margin="0,0,8,0" Click="Export_Click" ToolTip="Enregistre la liste des dossiers et fichiers au format CSV" />
+            <Button Content="Analyser" Style="{DynamicResource AccentButtonStyle}" Click="Scan_Click" />
+        </StackPanel>
+    </l:PageBase.Actions>
+    <Grid>
+        <Border x:Name="Welcome" Style="{StaticResource Card}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="&#xEDA2;" Style="{StaticResource Icon}" FontSize="44" HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="Vois d'un coup d'œil ce qui prend de la place" Style="{StaticResource H2}" HorizontalAlignment="Center" Margin="0,16,0,4" />
+                <TextBlock Text="Choisis un disque ou un dossier en haut, puis clique sur Analyser. Rien n'est modifié." Style="{StaticResource Muted}" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+        <Grid x:Name="Results" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.05*" MinWidth="350" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition MinWidth="330" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="12">
+                <TabControl>
+                    <TabItem Header="Dossiers">
+                        <DataGrid x:Name="Tree" Style="{StaticResource TableFlat}" RowHeight="30" SelectionMode="Extended" SelectionChanged="Tree_SelectionChanged" Sorting="Tree_Sorting"
+                                  PreviewKeyDown="Tree_KeyDown" MouseDoubleClick="Tree_DoubleClick" AutomationProperties.Name="Dossiers et fichiers">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Nom" Width="*" SortMemberPath="Name">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="{Binding Indent}">
+                                                <Button Content="{Binding Arrow}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Width="22" Height="22" Padding="0" Background="Transparent" BorderThickness="0"
+                                                        Click="Toggle_Click" Focusable="False" Visibility="{Binding ArrowVisibility}" AutomationProperties.Name="Déplier" />
+                                                <TextBlock Text="{Binding Icon}" Style="{StaticResource Icon}" FontSize="14" Foreground="{Binding Color}" Margin="4,0,8,0" />
+                                                <TextBlock Text="{Binding Node.Name}" ToolTip="{Binding Node.Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Part" Width="112" CanUserSort="False">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="8,0">
+                                                <Border Height="4" CornerRadius="2" Background="{DynamicResource ControlStrongFillColorDisabledBrush}" VerticalAlignment="Center" Width="52" HorizontalAlignment="Left" />
+                                                <Border Height="4" CornerRadius="2" Background="{DynamicResource AccentFillColorDefaultBrush}" Width="{Binding ShareWidth}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding ShareText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Taille" Width="84" Binding="{Binding Node.Size, Converter={x:Static l:Conv.Size}}" SortMemberPath="Size" SortDirection="Descending" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                                <DataGridTextColumn x:Name="FilesColumn" Header="Fichiers" Width="88" Binding="{Binding Node.Files, StringFormat=N0}" SortMemberPath="Files" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                                <DataGridTextColumn x:Name="DateColumn" Header="Modifié" Width="98" Binding="{Binding Node.Modified, Converter={x:Static l:Conv.Date}}" SortMemberPath="Modified" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                    <TabItem Header="Gros fichiers">
+                        <DockPanel>
+                            <TextBox x:Name="Search" DockPanel.Dock="Top" Margin="0,0,0,8" TextChanged="Search_Changed" ToolTip="Vide : les 300 plus gros fichiers. Accepte * et ?, par exemple *.iso" AutomationProperties.Name="Rechercher un fichier" />
+                            <DataGrid x:Name="Found" Style="{StaticResource TableFlat}" RowHeight="30" SelectionChanged="Found_SelectionChanged" PreviewKeyDown="Found_KeyDown" AutomationProperties.Name="Fichiers trouvés">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Nom" Width="*" Binding="{Binding Name}" ElementStyle="{StaticResource Cell}" />
+                                    <DataGridTextColumn Header="Taille" Width="84" Binding="{Binding Size, Converter={x:Static l:Conv.Size}}" SortMemberPath="Size" SortDirection="Descending" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                                    <DataGridTextColumn Header="Utilisé" Width="98" Binding="{Binding Used, Converter={x:Static l:Conv.Date}}" SortMemberPath="Used" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="Types">
+                        <DataGrid x:Name="Types" Style="{StaticResource TableFlat}" RowHeight="30" SelectionMode="Single" SelectionChanged="Types_SelectionChanged" AutomationProperties.Name="Types de fichiers">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Type" Width="*" SortMemberPath="Ext">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Margin="8,0">
+                                                <Border Width="12" Height="12" CornerRadius="3" Background="{Binding Color}" Margin="0,0,8,0" />
+                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Taille" Width="84" Binding="{Binding Size, Converter={x:Static l:Conv.Size}}" SortMemberPath="Size" SortDirection="Descending" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                                <DataGridTextColumn Header="Nombre" Width="98" Binding="{Binding Count, StringFormat=N0}" SortMemberPath="Count" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                </TabControl>
+            </Border>
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Height="34" Margin="0,0,0,8">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button x:Name="ZoomOut" Content="&#xE71F;" Style="{StaticResource IconButton}" Click="ZoomOut_Click" IsEnabled="False" ToolTip="Dézoomer" AutomationProperties.Name="Dézoomer" />
+                            <Button x:Name="ZoomIn" Content="&#xE8A3;" Style="{StaticResource IconButton}" Click="ZoomIn_Click" IsEnabled="False" ToolTip="Zoomer sur la sélection" AutomationProperties.Name="Zoomer sur la sélection" />
+                            <Button x:Name="DeleteButton" Content="&#xE74D;" Style="{StaticResource IconButton}" Click="Delete_Click" IsEnabled="False" ToolTip="Supprimer la sélection…" AutomationProperties.Name="Supprimer la sélection" />
+                        </StackPanel>
+                        <ItemsControl x:Name="Crumbs" VerticalAlignment="Center" Margin="-6,0,0,0" Focusable="False" AutomationProperties.Name="Dossier affiché">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE76C;" Style="{StaticResource Icon}" FontSize="9" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Visibility="{Binding Arrow}" Margin="2,2,2,0" />
+                                        <Button Click="Crumb_Click" Background="Transparent" BorderThickness="0" Padding="6,4" ToolTip="{Binding Node.FullPath}">
+                                            <TextBlock Text="{Binding Label}" MaxWidth="130" TextTrimming="CharacterEllipsis" />
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
+                    <ItemsControl x:Name="Legend" DockPanel.Dock="Bottom" Margin="-6,8,0,-4" Focusable="False" AutomationProperties.Name="Couleurs par type de fichier">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Click="Legend_Click" Background="Transparent" BorderThickness="0" Padding="6,4" FontSize="12" ToolTip="Mettre ce type en valeur, ou tout réafficher">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="10" Height="10" CornerRadius="3" Background="{Binding Color}" Margin="0,0,6,0" />
+                                        <TextBlock Text="{Binding Label}" />
+                                        <TextBlock Text="{Binding Size, Converter={x:Static l:Conv.Size}}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="6,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <l:Treemap x:Name="Map" AutomationProperties.Name="Carte des fichiers" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</l:PageBase>

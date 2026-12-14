@@ -1,0 +1,82 @@
+<l:PageBase x:Class="CleanPuter.Pages.HardwarePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Matériel" Subtitle="Tout ce qu'il y a dans ton PC.">
+    <l:PageBase.Actions>
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Copier" Margin="0,0,8,0" Click="Copy_Click" />
+            <Button Content="Exporter" Click="Export_Click" />
+        </StackPanel>
+    </l:PageBase.Actions>
+    <DockPanel>
+        <ItemsControl x:Name="Tiles" DockPanel.Dock="Top" Margin="-6,0,-6,12" Focusable="False" AutomationProperties.Name="En direct">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Margin="6,0" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" FontSize="12" />
+                            <TextBlock Text="{Binding Value}" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0" Typography.NumeralAlignment="Tabular" />
+                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                            <ProgressBar Value="{Binding Percent, Mode=OneWay}" Margin="0,8,0,0" Visibility="{Binding Bar}" AutomationProperties.Name="{Binding Label}" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="8" Margin="0,0,12,0">
+                <ListBox x:Name="Sections" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="Sections_Changed" AutomationProperties.Name="Composants">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="Padding" Value="10,5" />
+                            <Setter Property="Margin" Value="0,1" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,2">
+                                <TextBlock Text="{Binding Icon}" Style="{StaticResource Icon}" FontSize="18" Width="34" />
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" />
+                                    <TextBlock Text="{Binding Summary}" ToolTip="{Binding Summary}" Style="{StaticResource Muted}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="20,16">
+                <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="Heading" Style="{StaticResource H2}" FontSize="18" Margin="0,0,0,8" />
+                        <ItemsControl x:Name="Lines" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" MaxWidth="300" />
+                                            <ColumnDefinition Width="3*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="Label" Text="{Binding Label}" Style="{StaticResource Muted}" Margin="0,0,16,0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Value}" Value="{x:Null}">
+                                            <Setter TargetName="Label" Property="Grid.ColumnSpan" Value="2" />
+                                            <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
+                                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                            <Setter TargetName="Label" Property="Margin" Value="0,12,0,2" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+</l:PageBase>

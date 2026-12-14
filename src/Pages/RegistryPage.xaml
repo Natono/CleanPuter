@@ -1,0 +1,24 @@
+<l:PageBase x:Class="CleanPuter.Pages.RegistryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Registre" Subtitle="Les entrées qui pointent vers des fichiers disparus. Le gain de vitesse est faible : c'est surtout du rangement.">
+    <l:PageBase.Actions>
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Sauvegardes" Margin="0,0,8,0" Click="Backups_Click" ToolTip="Ouvre le dossier des sauvegardes. Double-clique sur un fichier .reg pour le restaurer." />
+            <Button Content="Rechercher" Margin="0,0,8,0" Click="Scan_Click" />
+            <Button Content="Corriger la sélection" Style="{DynamicResource AccentButtonStyle}" Click="Fix_Click" />
+        </StackPanel>
+    </l:PageBase.Actions>
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Tout cocher" Click="All_Click" Margin="0,0,8,0" />
+            <Button Content="Tout décocher" Click="None_Click" />
+        </StackPanel>
+        <DataGrid x:Name="Grid" Style="{StaticResource Table}" AutomationProperties.Name="Problèmes du registre">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="48" CellTemplate="{StaticResource CheckCell}" />
+                <DataGridTextColumn Header="Catégorie" Width="210" Binding="{Binding Category}" ElementStyle="{StaticResource Cell}" />
+                <DataGridTextColumn Header="Problème" Width="1.3*" Binding="{Binding Problem}" ElementStyle="{StaticResource Cell}" />
+                <DataGridTextColumn Header="Emplacement" Width="*" Binding="{Binding Location}" ElementStyle="{StaticResource CellMuted}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</l:PageBase>

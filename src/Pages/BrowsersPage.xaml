@@ -1,0 +1,42 @@
+<l:PageBase x:Class="CleanPuter.Pages.BrowsersPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Navigateurs" Subtitle="Les extensions de tous tes navigateurs, et les cookies à garder lors d'un nettoyage.">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.6*" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Content="Gérer dans le navigateur" Click="Manage_Click" ToolTip="Les navigateurs interdisent à un autre programme de modifier leurs extensions." />
+                <TextBlock Text="Extensions" Style="{StaticResource H2}" VerticalAlignment="Center" />
+            </DockPanel>
+            <DataGrid x:Name="Grid" Style="{StaticResource Table}" SelectionMode="Single" AutomationProperties.Name="Extensions">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Extension" Width="1.4*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}" CellTemplate="{StaticResource AppCell}" />
+                    <DataGridTextColumn Header="Navigateur" Width="130" Binding="{Binding Browser}" ElementStyle="{StaticResource CellMuted}" />
+                    <DataGridTextColumn Header="Profil" Width="90" Binding="{Binding Profile}" ElementStyle="{StaticResource CellMuted}" />
+                    <DataGridTextColumn Header="Accès" Width="*" Binding="{Binding Access}" ElementStyle="{StaticResource CellMuted}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <TextBlock Text="Cookies trouvés" Style="{StaticResource H2}" Margin="0,6,0,14" />
+            <ListBox x:Name="Found" Grid.Row="1" SelectionMode="Extended" AutomationProperties.Name="Cookies trouvés" />
+            <DockPanel Grid.Row="2" Margin="0,10">
+                <Button DockPanel.Dock="Right" Content="Retirer" Margin="8,0,0,0" Click="Drop_Click" />
+                <Button DockPanel.Dock="Right" Content="Garder" Margin="8,0,0,0" Click="Keep_Click" />
+                <TextBox x:Name="Domain" ToolTip="Ajouter un site à la main, par exemple exemple.fr" AutomationProperties.Name="Site à conserver" />
+            </DockPanel>
+            <TextBlock Grid.Row="3" Text="Cookies toujours gardés" Style="{StaticResource H2}" Margin="0,0,0,8" />
+            <ListBox x:Name="Kept" Grid.Row="4" SelectionMode="Extended" AutomationProperties.Name="Cookies conservés" />
+        </Grid>
+    </Grid>
+</l:PageBase>

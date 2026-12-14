@@ -1,0 +1,21 @@
+<l:PageBase x:Class="CleanPuter.Pages.StartupPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Démarrage" Subtitle="Tout ce qui se lance ou s'ajoute tout seul. Désactiver est toujours réversible.">
+    <l:PageBase.Actions>
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Supprimer" Margin="0,0,8,0" Click="Delete_Click" />
+            <Button x:Name="Toggle" Content="Désactiver" Style="{DynamicResource AccentButtonStyle}" Click="Toggle_Click" IsEnabled="False" />
+        </StackPanel>
+    </l:PageBase.Actions>
+    <DockPanel>
+        <ComboBox x:Name="Kinds" DockPanel.Dock="Top" HorizontalAlignment="Left" MinWidth="240" Margin="0,0,0,8" SelectionChanged="Kinds_Changed" AutomationProperties.Name="Type d'élément" />
+        <DataGrid x:Name="Grid" Style="{StaticResource Table}" SelectionChanged="Grid_SelectionChanged" AutomationProperties.Name="Éléments automatiques">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="État" Width="100" Binding="{Binding Enabled, Converter={x:Static l:Conv.OnOff}}" SortMemberPath="Enabled" ElementStyle="{StaticResource Cell}" />
+                <DataGridTemplateColumn Header="Nom" Width="*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}" CellTemplate="{StaticResource AppCell}" />
+                <DataGridTextColumn Header="Éditeur" Width="180" Binding="{Binding Publisher}" ElementStyle="{StaticResource CellMuted}" />
+                <DataGridTextColumn Header="Portée" Width="120" Binding="{Binding Scope}" ElementStyle="{StaticResource CellMuted}" />
+                <DataGridTextColumn Header="Commande" Width="1.4*" Binding="{Binding Command}" ElementStyle="{StaticResource CellMuted}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</l:PageBase>

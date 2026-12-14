@@ -1,0 +1,72 @@
+<l:PageBase x:Class="CleanPuter.Pages.CleanPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Nettoyage" Subtitle="Coche ce que tu veux effacer, analyse, puis nettoie.">
+    <l:PageBase.Actions>
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Analyser" Margin="0,0,8,0" Click="Analyse_Click" />
+            <Button Content="Nettoyer" Style="{DynamicResource AccentButtonStyle}" Click="Clean_Click" />
+        </StackPanel>
+    </l:PageBase.Actions>
+    <Grid>
+        <Grid.Resources>
+            <DataTemplate x:Key="RuleTemplate">
+                <DockPanel ToolTip="{Binding Hint}" ToolTipService.IsEnabled="{Binding HasHint}" Background="Transparent">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding HintIcon}" Style="{StaticResource Icon}" FontSize="13" Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="8,0" />
+                    <CheckBox IsChecked="{Binding Checked, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.HelpText="{Binding Hint}">
+                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                    </CheckBox>
+                </DockPanel>
+            </DataTemplate>
+            <DataTemplate x:Key="RuleHeader"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="4,14,0,2" /></DataTemplate>
+        </Grid.Resources>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="350" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <DockPanel>
+            <Button DockPanel.Dock="Bottom" Content="Rétablir la sélection conseillée" Margin="0,8,0,0" Click="Default_Click" />
+            <TabControl>
+                <TabItem Header="Windows">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="WindowsRules" Focusable="False" ItemTemplate="{StaticResource RuleTemplate}">
+                            <ItemsControl.GroupStyle><GroupStyle HeaderTemplate="{StaticResource RuleHeader}" /></ItemsControl.GroupStyle>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="Applications">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="AppRules" Focusable="False" ItemTemplate="{StaticResource RuleTemplate}">
+                            <ItemsControl.GroupStyle><GroupStyle HeaderTemplate="{StaticResource RuleHeader}" /></ItemsControl.GroupStyle>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </DockPanel>
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="1.4*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock x:Name="Total" Text="Pas encore analysé" FontSize="28" FontWeight="SemiBold" />
+                <TextBlock x:Name="TotalText" Text="Clique sur Analyser pour voir ce qui partirait, sans rien toucher." Style="{StaticResource Muted}" />
+            </StackPanel>
+            <DataGrid x:Name="Results" Grid.Row="1" Style="{StaticResource Table}" SelectionMode="Single" SelectionChanged="Results_SelectionChanged" AutomationProperties.Name="Résultats">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Élément" Width="1.2*" Binding="{Binding Title, Mode=OneWay}" ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="Détail" Width="*" Binding="{Binding Detail, Mode=OneWay}" ElementStyle="{StaticResource CellMuted}" />
+                    <DataGridTextColumn Header="Taille" Width="90" Binding="{Binding Bytes, Converter={x:Static l:Conv.Size}}" SortMemberPath="Bytes" SortDirection="Descending" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Grid.Row="2" Text="Fichiers de la ligne sélectionnée" FontWeight="SemiBold" Margin="0,12,0,6" />
+            <DataGrid x:Name="Files" Grid.Row="3" Style="{StaticResource Table}" RowHeight="28" MouseDoubleClick="Files_DoubleClick" AutomationProperties.Name="Fichiers">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Chemin" Width="*" Binding="{Binding Path}" ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="Taille" Width="90" Binding="{Binding Size, Converter={x:Static l:Conv.Size}}" SortMemberPath="Size" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </Grid>
+</l:PageBase>

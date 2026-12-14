@@ -1,0 +1,60 @@
+<l:PageBase x:Class="CleanPuter.Pages.RecoveryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Récupération" Subtitle="Retrouve des fichiers supprimés, même après avoir vidé la corbeille.">
+    <l:PageBase.Actions>
+        <StackPanel Orientation="Horizontal">
+            <ComboBox x:Name="Drives" MinWidth="170" Margin="0,0,8,0" AutomationProperties.Name="Disque à fouiller" />
+            <CheckBox x:Name="Deep" Content="Analyse approfondie" Margin="0,0,12,0" VerticalAlignment="Center" ToolTip="Lit tout l'espace libre pour reconnaître photos, vidéos, PDF, documents Office et archives. Long, mais marche aussi sur un disque formaté." />
+            <Button Content="Rechercher" Margin="0,0,8,0" Click="Scan_Click" />
+            <Button x:Name="RestoreButton" Content="Récupérer…" Style="{DynamicResource AccentButtonStyle}" Click="Restore_Click" IsEnabled="False" />
+        </StackPanel>
+    </l:PageBase.Actions>
+    <Grid>
+        <Border x:Name="Welcome" Style="{StaticResource Card}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
+                <TextBlock Text="&#xE81C;" Style="{StaticResource Icon}" FontSize="44" HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="Un fichier supprimé n'est pas toujours perdu" Style="{StaticResource H2}" HorizontalAlignment="Center" Margin="0,16,0,4" />
+                <TextBlock TextAlignment="Center" Style="{StaticResource Muted}"
+                           Text="Il reste lisible tant que rien n'a été écrit à sa place. Agis vite, et enregistre le moins possible sur le disque concerné. Sur un SSD, Windows efface souvent le contenu en quelques secondes : les chances sont bien meilleures sur une clé USB, une carte SD ou un disque dur." />
+                <StackPanel x:Name="NeedAdmin" Margin="0,20,0,0">
+                    <TextBlock TextAlignment="Center" Style="{StaticResource Muted}" Text="Cette page lit le disque en direct, ce que Windows réserve aux administrateurs." />
+                    <Button Content="Passer administrateur" Style="{DynamicResource AccentButtonStyle}" HorizontalAlignment="Center" Margin="0,12,0,0" Click="Admin_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Grid x:Name="Results" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="272" />
+            </Grid.ColumnDefinitions>
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <CheckBox x:Name="HideLost" DockPanel.Dock="Right" Content="Masquer les irrécupérables" IsChecked="True" Margin="12,0,0,0" Click="Filter_Click" />
+                    <ComboBox x:Name="Kind" DockPanel.Dock="Right" Width="150" Margin="8,0,0,0" SelectionChanged="Kind_Changed" AutomationProperties.Name="Type de fichier" />
+                    <TextBox x:Name="Search" TextChanged="Search_Changed" ToolTip="Cherche dans le nom et le dossier" AutomationProperties.Name="Filtrer par nom ou dossier" />
+                </DockPanel>
+                <DataGrid x:Name="Files" Style="{StaticResource Table}" RowHeight="30" SelectionChanged="Files_Changed" AutomationProperties.Name="Fichiers supprimés">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="48" CellTemplate="{StaticResource CheckCell}" />
+                        <DataGridTextColumn Header="Nom" Width="*" Binding="{Binding Name}" ElementStyle="{StaticResource Cell}" />
+                        <DataGridTextColumn Header="Dossier d'origine" Width="1.3*" Binding="{Binding Folder}" ElementStyle="{StaticResource CellMuted}" />
+                        <DataGridTextColumn Header="État" Width="130" Binding="{Binding StateText}" SortMemberPath="State" ElementStyle="{StaticResource Cell}" />
+                        <DataGridTextColumn Header="Date" Width="98" Binding="{Binding When, Converter={x:Static l:Conv.Date}}" SortMemberPath="When" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                        <DataGridTextColumn Header="Taille" Width="84" Binding="{Binding Size, Converter={x:Static l:Conv.Size}}" SortMemberPath="Size" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="12,0,0,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <TextBlock x:Name="FileName" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="FileDetail" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Grid>
+                        <TextBlock x:Name="NoPreview" Text="Sélectionne une image pour la voir avant de la récupérer." Style="{StaticResource Muted}" TextAlignment="Center" VerticalAlignment="Center" />
+                        <Image x:Name="Preview" StretchDirection="DownOnly" AutomationProperties.Name="Aperçu" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</l:PageBase>

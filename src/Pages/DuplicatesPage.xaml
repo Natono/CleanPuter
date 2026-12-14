@@ -1,0 +1,45 @@
+<l:PageBase x:Class="CleanPuter.Pages.DuplicatesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:CleanPuter"
+            Title="Doublons" Subtitle="Compare le contenu réel des fichiers, pas seulement leur nom. Une copie est toujours conservée.">
+    <l:PageBase.Actions>
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Rechercher" Margin="0,0,8,0" Click="Search_Click" />
+            <Button x:Name="DeleteButton" Content="Supprimer les copies" Style="{DynamicResource AccentButtonStyle}" Click="Delete_Click" IsEnabled="False" />
+        </StackPanel>
+    </l:PageBase.Actions>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0">
+                    <Button Content="Ajouter un dossier…" Click="Add_Click" HorizontalAlignment="Stretch" />
+                    <Button Content="Retirer" Click="Remove_Click" HorizontalAlignment="Stretch" Margin="0,6,0,0" />
+                    <ComboBox x:Name="MinSize" Margin="0,6,0,0" SelectedIndex="1" Width="190" AutomationProperties.Name="Taille minimale">
+                        <ComboBoxItem Content="À partir de 100 Ko" Tag="102400" />
+                        <ComboBoxItem Content="À partir de 1 Mo" Tag="1048576" />
+                        <ComboBoxItem Content="À partir de 50 Mo" Tag="52428800" />
+                    </ComboBox>
+                </StackPanel>
+                <ListBox x:Name="Folders" Height="112" AutomationProperties.Name="Dossiers comparés" />
+            </DockPanel>
+        </Border>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Garder la plus ancienne" Click="KeepOldest_Click" Margin="0,0,8,0" />
+            <Button Content="Garder la plus récente" Click="KeepNewest_Click" Margin="0,0,8,0" />
+            <Button Content="Tout décocher" Click="None_Click" />
+        </StackPanel>
+        <DataGrid x:Name="Grid" Style="{StaticResource Table}" RowHeight="30" CanUserSortColumns="False" VirtualizingPanel.IsVirtualizingWhenGrouping="True" MouseDoubleClick="Grid_DoubleClick" AutomationProperties.Name="Doublons">
+            <DataGrid.GroupStyle>
+                <GroupStyle>
+                    <GroupStyle.HeaderTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Items[0].GroupTitle}" FontWeight="SemiBold" Margin="10,12,0,4" /></DataTemplate>
+                    </GroupStyle.HeaderTemplate>
+                </GroupStyle>
+            </DataGrid.GroupStyle>
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="48" CellTemplate="{StaticResource CheckCell}" />
+                <DataGridTextColumn Header="Nom" Width="*" Binding="{Binding Name, Mode=OneWay}" ElementStyle="{StaticResource Cell}" />
+                <DataGridTextColumn Header="Dossier" Width="1.5*" Binding="{Binding Folder, Mode=OneWay}" ElementStyle="{StaticResource CellMuted}" />
+                <DataGridTextColumn Header="Modifié" Width="100" Binding="{Binding Modified, Mode=OneWay, Converter={x:Static l:Conv.Date}}" ElementStyle="{StaticResource CellRight}" HeaderStyle="{StaticResource HeadRight}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</l:PageBase>

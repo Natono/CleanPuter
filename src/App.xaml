@@ -1,0 +1,113 @@
+<Application x:Class="CleanPuter.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:CleanPuter" ThemeMode="System" ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Vis" />
+            <Style x:Key="Icon" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="Muted" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="H2" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+            <Style x:Key="Cell" TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="Margin" Value="8,0" />
+            </Style>
+            <Style x:Key="CellMuted" TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridCell}}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="CellRight" TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            </Style>
+            <!-- Icon and name, for anything that has IconPath and Name. -->
+            <DataTemplate x:Key="AppCell">
+                <DockPanel Margin="8,0">
+                    <l:AppIcon Path="{Binding IconPath}" Width="22" Height="22" Margin="0,0,10,0" />
+                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </DataTemplate>
+            <DataTemplate x:Key="CheckCell">
+                <CheckBox IsChecked="{Binding Checked, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="0" Margin="10,0,0,0" AutomationProperties.Name="Sélectionner" />
+            </DataTemplate>
+            <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Width" Value="36" />
+                <Setter Property="Height" Value="34" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="4,0,0,0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            </Style>
+
+            <Style TargetType="l:PageBase">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="l:PageBase">
+                            <Grid Margin="28,20,28,12">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <DockPanel Margin="0,0,0,16">
+                                    <ContentPresenter DockPanel.Dock="Right" ContentSource="Actions" VerticalAlignment="Center" Margin="16,0,0,0" />
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{TemplateBinding Title}" FontSize="26" FontWeight="SemiBold" />
+                                            <Button x:Name="PART_Refresh" Content="&#xE72C;" Style="{StaticResource IconButton}" VerticalAlignment="Center" Margin="10,4,0,0" ToolTip="Actualiser (F5)" AutomationProperties.Name="Actualiser" />
+                                        </StackPanel>
+                                        <TextBlock Text="{TemplateBinding Subtitle}" Style="{StaticResource Muted}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <ContentPresenter Grid.Row="1" />
+                                <Grid Grid.Row="2" Margin="0,12,0,0" MinHeight="32">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Status, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Muted}" VerticalAlignment="Center" TextWrapping="NoWrap"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Status, RelativeSource={RelativeSource TemplatedParent}}" AutomationProperties.LiveSetting="Polite" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding Busy, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Vis}}">
+                                        <ProgressBar IsIndeterminate="{Binding Busy, RelativeSource={RelativeSource TemplatedParent}}" Width="160" VerticalAlignment="Center" Margin="12,0" />
+                                        <Button x:Name="PART_Stop" Content="Arrêter" />
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Busy" Value="True"><Setter TargetName="PART_Refresh" Property="IsEnabled" Value="False" /></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
