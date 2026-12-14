@@ -76,14 +76,14 @@ jobs:
             gh release create "$GITHUB_REF_NAME" CleanPuter.exe --repo "$GITHUB_REPOSITORY" --title "CleanPuter $GITHUB_REF_NAME" --generate-notes $([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease)
           fi
 
-      # Optional: also in the Azure DevOps Server feed, as a NuGet package holding the exe. Skipped while the repository variable AZDO_FEED_URL is unset.
-      # Variable AZDO_FEED_URL: the feed's NuGet v3 address (…/_packaging/<feed>/nuget/v3/index.json). Secret AZDO_PAT: token with Packaging read & write.
+      # Optional: also in the Azure DevOps Server feed, as a NuGet package holding the exe. Skipped while the secret AZDO_FEED_URL is unset.
+      # Secret AZDO_FEED_URL: the feed's NuGet v3 address (…/_packaging/<feed>/nuget/v3/index.json). Secret AZDO_PAT: token with Packaging read & write.
       - name: Azure DevOps feed
-        if: vars.AZDO_FEED_URL != ''
         env:
           PAT: ${{ secrets.AZDO_PAT }}
-          FEED: ${{ vars.AZDO_FEED_URL }}
+          FEED: ${{ secrets.AZDO_FEED_URL }}
         run: |
+          if [ -z "$FEED" ]; then echo "Pas de feed Azure DevOps configuré."; exit 0; fi # secrets cannot be read in an if:
           mkdir pkg && cd pkg && cp ../CleanPuter.exe .
           cat > CleanPuter.nuspec <<'XML'
           <?xml version="1.0"?>
