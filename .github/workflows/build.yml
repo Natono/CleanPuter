@@ -75,3 +75,25 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" CleanPuter.exe --repo "$GITHUB_REPOSITORY" --title "CleanPuter $GITHUB_REF_NAME" --generate-notes $([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease)
           fi
+
+      # Optional: also in the Azure DevOps Server feed, as a NuGet package holding the exe. Skipped while the repository variable AZDO_FEED_URL is unset.
+      # Variable AZDO_FEED_URL: the feed's NuGet v3 address (…/_packaging/<feed>/nuget/v3/index.json). Secret AZDO_PAT: token with Packaging read & write.
+      - name: Azure DevOps feed
+        if: vars.AZDO_FEED_URL != ''
+        env:
+          PAT: ${{ secrets.AZDO_PAT }}
+          FEED: ${{ vars.AZDO_FEED_URL }}
+        run: |
+          mkdir pkg && cd pkg && cp ../CleanPuter.exe .
+          cat > CleanPuter.nuspec <<'XML'
+          <?xml version="1.0"?>
+          <package><metadata>
+            <id>CleanPuter</id><version>$version$</version><authors>CleanPuter contributors</authors>
+            <description>CleanPuter.exe, autonome (.NET inclus), Windows 10/11 x64.</description>
+            <license type="expression">MIT</license><projectUrl>https://github.com/${{ github.repository }}</projectUrl>
+          </metadata><files><file src="CleanPuter.exe" target="tools" /></files></package>
+          XML
+          printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>netstandard2.0</TargetFramework><NuspecFile>CleanPuter.nuspec</NuspecFile><NoBuild>true</NoBuild><IncludeBuildOutput>false</IncludeBuildOutput></PropertyGroup></Project>' > pack.csproj
+          dotnet pack pack.csproj -p:NuspecProperties="version=${GITHUB_REF_NAME#v}" -o out
+          dotnet nuget add source "$FEED" --name azdo --username ci --password "$PAT" --store-password-in-clear-text
+          dotnet nuget push out/*.nupkg --source azdo --api-key az
